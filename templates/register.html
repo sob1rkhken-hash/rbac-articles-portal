@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Ro'yxatdan o'tish — RBAC Mini{% endblock %}
+{% block content %}
+<div class="card narrow">
+    <h1>Ro'yxatdan o'tish</h1>
+    <p class="muted">Yangi hisob avtomatik ravishda <strong>user</strong> roli bilan yaratiladi.</p>
+    <form method="post" action="{{ url_for('register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Login (3–30 belgi: harf, raqam, _)</label>
+        <input id="username" name="username" type="text" minlength="3" maxlength="30" required>
+        <label for="password">Parol (kamida 6 belgi)</label>
+        <input id="password" name="password" type="password" minlength="6" required>
+        <label for="confirm_password">Parolni tasdiqlang</label>
+        <input id="confirm_password" name="confirm_password" type="password" minlength="6" required>
+        <button class="btn full-btn" type="submit">Ro'yxatdan o'tish</button>
+    </form>
+    <p class="muted mt-16">
+        Hisobingiz bormi? <a style="color:#38bdf8" href="{{ url_for('login') }}">Kirish sahifasi</a>
+    </p>
+</div>
+{% endblock %}

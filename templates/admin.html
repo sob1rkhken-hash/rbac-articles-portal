@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Admin va Audit — RBAC Mini{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Foydalanuvchilar ({{ users | length }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Login</th>
+                    <th>Rol</th>
+                    <th>Holat</th>
+                    <th>Yaratilgan</th>
+                    {% if can('manage_users') %}
+                        <th>Boshqaruv</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u['id'] }}</td>
+                    <td>{{ u['username'] }}</td>
+                    <td><span class="badge role-{{ u['role'] }}">{{ u['role'] }}</span></td>
+                    <td>
+                        {% if u['is_active'] == 1 %}
+                            <span class="badge status-active">Faol</span>
+                        {% else %}
+                            <span class="badge status-blocked">Bloklangan</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u['created_at'] }}</td>
+                    {% if can('manage_users') %}
+                    <td>
+                        {% if u['id'] == current_user['id'] %}
+                            <span class="muted">Joriy hisob</span>
+                        {% else %}
+                            <form class="inline-form" method="post" action="{{ url_for('change_role', user_id=u['id']) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select name="role">
+                                    {% for r in valid_roles %}
+                                        <option value="{{ r }}" {% if u['role'] == r %}selected{% endif %}>{{ r }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-sm" type="submit">Saqlash</button>
+                            </form>
+                            <form class="inline-form" method="post" action="{{ url_for('toggle_user', user_id=u['id']) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if u['is_active'] == 1 %}
+                                    <button class="btn btn-sm btn-danger" type="submit">Bloklash</button>
+                                {% else %}
+                                    <button class="btn btn-sm btn-secondary" type="submit">Ochish</button>
+                                {% endif %}
+                            </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Audit jurnali (oxirgi {{ logs | length }} ta yozuv)</h2>
+        {% if can('export_audit') %}
+            <a class="btn btn-sm" href="{{ url_for('export_audit') }}">CSV yuklab olish</a>
+        {% endif %}
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Foydalanuvchi</th>
+                    <th>Amal</th>
+                    <th>Obyekt</th>
+                    <th>IP manzil</th>
+                    <th>Vaqt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log['id'] }}</td>
+                    <td>{{ log['username'] }}</td>
+                    <td><code>{{ log['action'] }}</code></td>
+                    <td>{{ log['target'] }}</td>
+                    <td>{{ log['ip_address'] }}</td>
+                    <td>{{ log['created_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Shaxsiy kabinet — RBAC Maqolalar Portali{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-num">{{ my_stats['total'] }}</div>
+        <div class="stat-label">Jami maqolalarim</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ my_stats['pending'] }}</div>
+        <div class="stat-label">Tekshiruvda</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ my_stats['approved'] }}</div>
+        <div class="stat-label">Chop etilgan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ my_stats['rejected'] }}</div>
+        <div class="stat-label">Rad etilgan</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Mening maqolalarim</h2>
+        <div class="actions-row" style="margin-top:0">
+            <a class="btn btn-sm" href="{{ url_for('new_article') }}">+ Yangi maqola</a>
+            {% if can('moderate_articles') %}
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('moderation_panel') }}">
+                    Moderatsiya navbati ({{ pending_count }})
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if my_articles %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sarlavha</th>
+                    <th>Kategoriya</th>
+                    <th>Holat</th>
+                    <th>Moderator izohi</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in my_articles %}
+                <tr>
+                    <td>#{{ a['id'] }}</td>
+                    <td>
+                        <a class="link-accent" href="{{ url_for('article_detail', article_id=a['id']) }}">
+                            {{ a['title'] }}
+                        </a>
+                    </td>
+                    <td><span class="cat-tag">{{ a['category'] }}</span></td>
+                    <td>
+                        <span class="badge status-{{ a['status'] }}">
+                            {{ status_labels[a['status']] }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if a['moderator_note'] %}
+                            {{ a['moderator_note'] }}
+                            {% if a['reviewer_name'] %}
+                                <span class="muted">({{ a['reviewer_name'] }})</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ a['updated_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted" style="margin-bottom:0">
+            Siz hali maqola yozmagansiz. Birinchi maqolangizni yuborib, moderatsiya jarayonini sinab ko'ring.
+        </p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Profil va huquqlar</h2>
+    <p class="muted">
+        Login: <strong>{{ current_user['username'] }}</strong> |
+        Rol: <span class="badge role-{{ current_user['role'] }}">{{ current_user['role'] }}</span> |
+        A'zo bo'lgan sana: <strong>{{ current_user['created_at'] }}</strong>
+    </p>
+    <ul class="perm-list">
+        {% for perm in permissions %}
+            <li>{{ perm }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

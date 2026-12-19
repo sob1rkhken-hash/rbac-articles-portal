@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ article['title'] }} — RBAC Maqolalar Portali{% endblock %}
+{% block content %}
+<div class="card wide">
+    <div class="article-meta">
+        <span class="badge status-{{ article['status'] }}">
+            {{ status_labels[article['status']] }}
+        </span>
+        <span class="cat-tag">{{ article['category'] }}</span>
+        <span>Muallif: <strong>{{ article['author_name'] }}</strong></span>
+        <span>ID: #{{ article['id'] }}</span>
+        <span>Yangilangan: {{ article['updated_at'] }}</span>
+    </div>
+
+    <h1>{{ article['title'] }}</h1>
+    <div class="article-body">{{ article['content'] }}</div>
+
+    {% if article['moderator_note'] or article['reviewer_name'] %}
+    <div class="note-box {{ article['status'] }}">
+        <strong>Moderator qarori</strong>
+        {% if article['reviewer_name'] %}({{ article['reviewer_name'] }}){% endif %}:
+        {{ article['moderator_note'] or "Tasdiqlandi." }}
+    </div>
+    {% endif %}
+
+    {% if is_mod %}
+    <hr class="divider">
+    <h2>Moderatsiya boshqaruvi</h2>
+    {% if can_review %}
+        <form method="post" action="{{ url_for('review_article', article_id=article['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="moderator_note">Izoh (rad etishda majburiy)</label>
+            <textarea id="moderator_note" name="moderator_note" rows="3" maxlength="500"
+                      placeholder="Tasdiqlash yoki rad etish bo'yicha qisqa izoh...">{{ article['moderator_note'] }}</textarea>
+            <div class="actions-row">
+                <button class="btn btn-success" type="submit" name="action" value="approved">
+                    Tasdiqlash va chop etish
+                </button>
+                <button class="btn btn-danger" type="submit" name="action" value="rejected">
+                    Rad etish
+                </button>
+            </div>
+        </form>
+    {% else %}
+        <p class="muted">
+            O'zingiz yozgan maqolani boshqa moderator yoki administrator ko'rib chiqadi (vazifalar taqsimoti qoidasi).
+        </p>
+    {% endif %}
+    {% endif %}
+
+    <hr class="divider">
+    <div class="actions-row">
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('articles') }}">Chop etilganlar</a>
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('dashboard') }}">Shaxsiy kabinet</a>
+        {% if is_mod %}
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('moderation_panel') }}">Moderatsiya navbati</a>
+        {% endif %}
+        {% if can('delete_articles') %}
+            <form class="inline-form" method="post" action="{{ url_for('delete_article', article_id=article['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-danger" type="submit"
+                        onclick="return confirm('Maqolani bazadan butunlay o\'chirasizmi?')">
+                    Maqolani o'chirish
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

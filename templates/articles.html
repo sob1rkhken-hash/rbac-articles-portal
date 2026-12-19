@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Chop etilgan maqolalar — RBAC Maqolalar Portali{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Chop etilgan maqolalar ({{ articles | length }})</h1>
+        {% if can('create_article') %}
+            <a class="btn btn-sm" href="{{ url_for('new_article') }}">+ Maqola yozish</a>
+        {% endif %}
+    </div>
+
+    <div class="filter-bar">
+        <a class="filter-pill {% if not active_category %}active{% endif %}" href="{{ url_for('articles') }}">
+            Barchasi
+        </a>
+        {% for cat in categories %}
+            <a class="filter-pill {% if active_category == cat %}active{% endif %}"
+               href="{{ url_for('articles', category=cat) }}">
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if articles %}
+    <div class="article-grid">
+        {% for a in articles %}
+        <article class="article-card">
+            <h3>
+                <a href="{{ url_for('article_detail', article_id=a['id']) }}">{{ a['title'] }}</a>
+            </h3>
+            <div class="article-meta">
+                <span class="cat-tag">{{ a['category'] }}</span>
+                <span>Muallif: <strong>{{ a['author_name'] }}</strong></span>
+                <span>{{ a['updated_at'] }}</span>
+            </div>
+            <p class="article-excerpt">
+                {{ a['content'][:220] }}{% if a['content'] | length > 220 %}...{% endif %}
+            </p>
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('article_detail', article_id=a['id']) }}">
+                Batafsil o'qish
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="muted" style="margin-bottom:0">
+            Hozircha tasdiqlangan maqolalar mavjud emas. Yangi maqola yozilgach, moderator uni tasdiqlaganidan keyin shu yerda chiqadi.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

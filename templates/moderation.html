@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Moderatsiya paneli — RBAC Maqolalar Portali{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-num">{{ stats['total'] }}</div>
+        <div class="stat-label">Jami maqolalar</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ stats['pending'] }}</div>
+        <div class="stat-label">Tekshiruv kutmoqda</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ stats['approved'] }}</div>
+        <div class="stat-label">Chop etilgan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ stats['rejected'] }}</div>
+        <div class="stat-label">Rad etilgan</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Moderatsiya navbati ({{ articles | length }})</h2>
+    </div>
+
+    <div class="filter-bar">
+        <a class="filter-pill {% if active_status == 'all' %}active{% endif %}"
+           href="{{ url_for('moderation_panel') }}">Barchasi</a>
+        <a class="filter-pill {% if active_status == 'pending' %}active{% endif %}"
+           href="{{ url_for('moderation_panel', status='pending') }}">Tekshiruvda</a>
+        <a class="filter-pill {% if active_status == 'approved' %}active{% endif %}"
+           href="{{ url_for('moderation_panel', status='approved') }}">Chop etildi</a>
+        <a class="filter-pill {% if active_status == 'rejected' %}active{% endif %}"
+           href="{{ url_for('moderation_panel', status='rejected') }}">Rad etildi</a>
+    </div>
+
+    {% if articles %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sarlavha</th>
+                    <th>Muallif</th>
+                    <th>Kategoriya</th>
+                    <th>Holat</th>
+                    <th>Tekshirgan</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in articles %}
+                <tr>
+                    <td>#{{ a['id'] }}</td>
+                    <td>
+                        <a class="link-accent" href="{{ url_for('article_detail', article_id=a['id']) }}">
+                            {{ a['title'] }}
+                        </a>
+                    </td>
+                    <td>{{ a['author_name'] }}</td>
+                    <td><span class="cat-tag">{{ a['category'] }}</span></td>
+                    <td>
+                        <span class="badge status-{{ a['status'] }}">
+                            {{ status_labels[a['status']] }}
+                        </span>
+                    </td>
+                    <td>{{ a['reviewer_name'] or '—' }}</td>
+                    <td>
+                        <a class="btn btn-sm" href="{{ url_for('article_detail', article_id=a['id']) }}">
+                            Ko'rib chiqish
+                        </a>
+                        {% if can('delete_articles') %}
+                        <form class="inline-form" method="post" action="{{ url_for('delete_article', article_id=a['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-danger" type="submit"
+                                    onclick="return confirm('O\'chirilsinmi?')">
+                                O'chirish
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted" style="margin-bottom:0">Tanlangan filtr bo'yicha maqolalar topilmadi.</p>
+    {% endif %}
+</div>
+{% endblock %}

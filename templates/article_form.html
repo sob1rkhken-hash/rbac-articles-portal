@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Yangi maqola yozish — RBAC Maqolalar Portali{% endblock %}
+{% block content %}
+<div class="card wide">
+    <h1>Yangi maqola yozish</h1>
+    <p class="muted">
+        Yuborilgan maqola <strong>Tekshiruvda</strong> holatida saqlanadi. Moderator tasdiqlagandan keyingina umumiy lentada ko'rinadi.
+    </p>
+    <form method="post" action="{{ url_for('new_article') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="title">Sarlavha (5–120 belgi)</label>
+        <input id="title" name="title" type="text" minlength="5" maxlength="120"
+               required value="{{ form_data['title'] }}" placeholder="Masalan: Kiberxavfsizlikda RBAC modeli">
+
+        <label for="category">Kategoriya</label>
+        <select id="category" name="category" required>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if form_data['category'] == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="content">Maqola matni (20–5000 belgi)</label>
+        <textarea id="content" name="content" rows="10" minlength="20" maxlength="5000"
+                  required placeholder="Maqola mazmunini batafsil yozing...">{{ form_data['content'] }}</textarea>
+
+        <div class="actions-row">
+            <button class="btn" type="submit">Tekshiruvga yuborish</button>
+            <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

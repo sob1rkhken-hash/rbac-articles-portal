@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Kirish — RBAC Mini{% endblock %}
+{% block content %}
+<div class="card narrow">
+    <h1>Tizimga kirish</h1>
+    <p class="muted">Hisobingiz login va parolini kiriting.</p>
+    <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Login</label>
+        <input id="username" name="username" type="text" required autocomplete="username">
+        <label for="password">Parol</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button class="btn full-btn" type="submit">Kirish</button>
+    </form>
+    <p class="muted mt-16">
+        Hisobingiz yo'qmi? <a style="color:#38bdf8" href="{{ url_for('register') }}">Ro'yxatdan o'ting</a>
+    </p>
+</div>
+{% endblock %}
